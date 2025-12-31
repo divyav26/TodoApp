@@ -10,11 +10,11 @@ type FilterType = "all" | "active" | "completed";
 
 const Todo = () => {
   const [todos, setTodos] = React.useState<TodoItem[]>([]);
-  const [totalTodos, setTotalTodos] = React.useState<number>(0);
 
   const [input, setInput] = React.useState("");
   const [isEditing, setIsEditing] = React.useState<number | null>(null);
   const [filter, setFilter] = React.useState<FilterType>("all");
+  const [search, setSearch] = React.useState("");
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,16 +28,22 @@ const Todo = () => {
       setIsEditing(null);
     } else {
       setTodos([...todos, { text: input, completed: false }]);
-      setTotalTodos(totalTodos + 1);
     }
 
     setInput("");
   };
 
   const filteredTodos = todos.filter((todo) => {
-    if (filter === "active") return !todo.completed;
-    if (filter === "completed") return todo.completed;
-    return true; // all
+    const matchFilter =
+      filter === "all"
+        ? true
+        : filter === "active"
+        ? !todo.completed
+        : todo.completed;
+
+    const matchSearch = todo.text.toLowerCase().includes(search.toLowerCase());
+
+    return matchFilter && matchSearch;
   });
 
   const handleEdit = (index: number) => {
@@ -47,7 +53,6 @@ const Todo = () => {
 
   const handleDelete = (index: number) => {
     setTodos(todos.filter((_, i) => i !== index));
-    setTotalTodos(totalTodos - 1);
   };
 
   const handleComplete = (index: number) => {
@@ -61,7 +66,7 @@ const Todo = () => {
     <div className="min-h-screen  flex items-center justify-center text-white px-4">
       <div className="w-full max-w-md bg-zinc-900 p-6 rounded-xl shadow-lg">
         <h1 className="text-2xl font-bold text-center mb-6">
-          📝 Todo App {totalTodos}
+          📝 Todo App {todos.length}
         </h1>
 
         {/* Form */}
@@ -102,6 +107,15 @@ const Todo = () => {
               {type}
             </button>
           ))}
+        </div>
+        <div className="mt-6 space-y-3">
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search todos..."
+            className="w-full px-4 py-2 rounded-lg bg-zinc-800 border border-zinc-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
         </div>
 
         {/* Todo List */}
