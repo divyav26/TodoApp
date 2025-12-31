@@ -135,7 +135,12 @@ const Todo = () => {
               <div className="flex gap-3">
                 <button
                   onClick={() => handleEdit(index)}
-                  className="text-blue-400 hover:text-blue-300"
+                  disabled={todo.completed}
+                  className={`${
+                    todo.completed
+                      ? "text-zinc-500 cursor-not-allowed"
+                      : "text-blue-400 hover:text-blue-300"
+                  }`}
                 >
                   <FiEdit size={18} />
                 </button>
